@@ -300,7 +300,6 @@ a { color: inherit; text-decoration: none; }
 </defs>
 </svg>
 
-<!-- どんなiOS Safari環境でも0.0秒目から確実に描画される直接インラインスタイル付きロード画面 -->
 <div id="splash" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background-color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;">
   <div id="splashMover" style="display:block;transform-origin:center center;">
     <div id="splashLogo" style="display:flex;align-items:baseline;white-space:nowrap;line-height:1;">
@@ -458,7 +457,6 @@ a { color: inherit; text-decoration: none; }
 
 <div class="toast" id="toast"></div>
 
-<!-- 外部スクリプト(Firebase/Square)の通信を待たずに即座にロード画面のアニメーションを制御するスクリプト -->
 <script>
 window.__splashActive = true;
 (function() {
@@ -556,36 +554,28 @@ if (IS_SYNC_READY) {
 
 const MENU = [
   {
-    id: 'm1',
-    name: 'ハイビスカスソーダ',
-    price: 350,
-    img: 'hibiscus.jpg',
-    stock: 20,
-    desc: 'フランスの老舗MONIN社のハイビスカスシロップを炭酸水で割った本格ソーダ'
+    id: 'm3',
+    name: 'ハンドドリップコーヒー',
+    price: 210,
+    stock: 30,
+    img: 'coffee.jpg',
+    desc: '美味しい珈琲を体験してほしいという思いから、スペシャルティコーヒーを一杯ずつ丁寧にハンドドリップでご提供します'
   },
   {
     id: 'm4',
     name: 'カシスソーダ',
-    price: 350,
+    price: 260,
     img: 'cassis.jpg',
     stock: 20,
     desc: 'フランスの老舗MONIN社のカシスシロップを炭酸水で割った本格ソーダ'
   },
   {
-    id: 'm2',
-    name: 'カシス烏龍',
-    price: 350,
-    stock: 15,
-    img: 'oolong.jpg',
-    desc: 'フランスの老舗MONIN社のカシスシロップをウーロン茶で割った本格ソーダ'
-  },
-  {
-    id: 'm3',
-    name: 'アイスコーヒー',
-    price: 300,
-    stock: 30,
-    img: 'coffee.jpg',
-    desc: '創業70年。京都小川珈琲のアイスコーヒー'
+    id: 'm1',
+    name: 'クランベリーサイダー',
+    price: 260,
+    img: 'hibiscus.jpg',
+    stock: 20,
+    desc: 'フランスの老舗MONIN社のクランベリーシロップを炭酸水で割った本格ソーダ'
   }
 ];
 
@@ -876,6 +866,17 @@ window.rm = (i) => { CA.splice(i,1); uC(); if(!CA.length) cloSh(); else $('#cart
 let payments, card, applePay, paymentRequest;
 async function initSquare() {
   if (!window.Square) return;
+  // SquareのWeb Payments SDKは通常のHTTPS環境のみ動作するため、プレビュー環境(blob:)ではエラーを回避
+  const isStandardHttps = window.isSecureContext && window.location.protocol === 'https:';
+  if (!isStandardHttps) {
+    const cardContainer = $('#card-container');
+    if (cardContainer) {
+      cardContainer.innerHTML = '<div style="font-size:12px;color:var(--ink-sub);text-align:center;padding:12px 4px;">※プレビュー環境のため決済フォームは非表示です（Vercelの本番HTTPS環境では正常に表示されます）</div>';
+    }
+    const appleContainer = $('#apple-pay-container');
+    if (appleContainer) appleContainer.style.display = 'none';
+    return;
+  }
   try {
     payments = window.Square.payments(SQUARE_APP_ID, SQUARE_LOCATION_ID);
     card = await payments.card();
@@ -884,7 +885,7 @@ async function initSquare() {
     paymentRequest = payments.paymentRequest({
       countryCode: 'JP',
       currencyCode: 'JPY',
-      total: { amount: '350', label: 'BIKOKEN Cafe' }
+      total: { amount: '260', label: 'BIKOKEN Cafe' }
     });
 
     try {
@@ -895,7 +896,7 @@ async function initSquare() {
       $('#apple-pay-container').style.display = 'none';
     }
   } catch (e) {
-    console.error(e);
+    console.warn('Square初期化エラー:', e);
   }
 }
 
